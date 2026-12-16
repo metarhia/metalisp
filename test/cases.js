@@ -128,6 +128,12 @@ test('Evaluate number syntax', () => {
   assert.strictEqual(evaluate('Infinity', context), 8);
 });
 
+test('Evaluate long token starting with digits in linear time', () => {
+  const name = `${'1'.repeat(1000000)}x`;
+  const result = evaluate(name, { [name]: 5 });
+  assert.strictEqual(result, 5, 'Long token is not a variable');
+});
+
 test('Evaluate inherited names as variables', () => {
   const program = '(eq toString x)';
   const context = { toString: 5, x: 5 };
