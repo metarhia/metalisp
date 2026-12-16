@@ -35,3 +35,17 @@ test('Translate LISP operators with Common Lisp semantics', () => {
   const expected = { message: 'Cannot translate operator: eq' };
   assert.throws(() => translate('(eq x y)'), expected);
 });
+
+test('Translate atoms to JavaScript', () => {
+  const translate = (program) => parse(tokenize(program)[0]).toJavaScript();
+  assert.strictEqual(translate('5'), '() => 5');
+  assert.strictEqual(translate('x'), '(x) => x');
+  assert.strictEqual(translate('t'), '() => true');
+  assert.strictEqual(translate('nil'), '() => false');
+});
+
+test('Collect unique identifiers from nested operations', () => {
+  const [tokens] = tokenize('(+ x (* y x 2) (- z (+ y t)))');
+  const { identifiers } = parse(tokens);
+  assert.deepStrictEqual(identifiers, new Set(['x', 'y', 'z']));
+});
