@@ -11,6 +11,7 @@
 
 - Install: `npm install metalisp`
 - Require: `const metalisp = require('metalisp')`
+- Browser: `import { evaluate } from './metalisp.mjs'`
 
 ```js
 const { evaluate } = require('metalisp');
@@ -30,6 +31,33 @@ const result = evaluate(program, context);
 - **`list`**: Creates and returns a list (array) of the provided arguments.
 - **`car`**: Returns the first element (head) of a list.
 - **`cdr`**: Returns the remainder (tail) of a list after removing the first element.
+
+Operators throw `TypeError` on a wrong number of arguments: `(mod 5)`.
+
+## BigInt
+
+Use the `n` suffix for literals: `(* 9007199254740993n 2n)`. All numeric
+operators support bigint, but number and bigint operands can't be mixed:
+`(+ 2n 1)` throws `TypeError`.
+
+## Translate to JavaScript
+
+```js
+const { tokenize, parse } = require('metalisp');
+
+const [tokens] = tokenize('(* unit-price (- new old))');
+const source = parse(tokens).toJavaScript();
+// (unitPrice, new$, old) => (unitPrice*(new$-old))
+```
+
+- Hyphenated names become camelCase: `unit-price` → `unitPrice`
+- Reserved words get the `$` suffix: `new` → `new$`
+- Other names that are not valid in JavaScript throw: `valid?`, `*rate*`
+- Different names with the same translation throw: `a-b` and `aB`
+
+## Browser build
+
+Run `npm run build` after changes in `lib/` to update `metalisp.mjs`.
 
 ## License & Contributors
 
