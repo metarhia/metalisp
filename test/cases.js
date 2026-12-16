@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const { evaluate, tokenize } = require('..');
+const { evaluate, parse, tokenize } = require('..');
 
 test('Evaluate arithmetic expressions', () => {
   const program = '(+ 2 (* x 5) (- y 2))';
@@ -151,4 +151,27 @@ test('Parse form without operator name', () => {
   const expected = { name: 'SyntaxError', message: 'Expected operator name' };
   assert.throws(() => evaluate('()'), expected);
   assert.throws(() => evaluate('((+) 1 2)'), expected);
+});
+
+test('Evaluate and translate wrong number of arguments', () => {
+  const programs = [
+    ['(mod 5)', 1],
+    ['(mod 5 3 2)', 3],
+    ['(rem)', 0],
+    ['(incf)', 0],
+    ['(decf 1 2 3)', 3],
+    ['(1+)', 0],
+    ['(1- 1 2)', 2],
+    ['(eq 1)', 1],
+    ['(car)', 0],
+    ['(cdr (list 1) 2)', 2],
+  ];
+  for (const [program, count] of programs) {
+    const message = `Wrong number of arguments: ${count}`;
+    const expected = { name: 'TypeError', message };
+    assert.throws(() => evaluate(program), expected, program);
+  }
+  const [tokens] = tokenize('(mod 5)');
+  const expected = { message: 'Wrong number of arguments: 1' };
+  assert.throws(() => parse(tokens).toJavaScript(), expected);
 });
