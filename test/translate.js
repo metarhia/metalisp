@@ -49,3 +49,38 @@ test('Collect unique identifiers from nested operations', () => {
   const { identifiers } = parse(tokens);
   assert.deepStrictEqual(identifiers, new Set(['x', 'y', 'z']));
 });
+
+test('Translate LISP names to JavaScript identifiers', () => {
+  const translate = (program) => parse(tokenize(program)[0]).toJavaScript();
+  const cases = [
+    ['order-total', 'orderTotal'],
+    ['net-price-2', 'netPrice2'],
+    ['sub_total$', 'sub_total$'],
+    ['ціна-нетто', 'цінаНетто'],
+    ['new', 'new$'],
+  ];
+  for (const [name, expected] of cases) {
+    assert.strictEqual(translate(name), `(${expected}) => ${expected}`);
+  }
+  const src = translate('(* unit-price (- new old) unit-price)');
+  assert.strictEqual(
+    src,
+    '(unitPrice, new$, old) => (unitPrice*(new$-old)*unitPrice)',
+  );
+  const f = metavm.createScript('Names', src).exports;
+  assert.strictEqual(f(2, 5, 3), 8);
+});
+
+test('Translate unsupported names', () => {
+  const translate = (program) => parse(tokenize(program)[0]).toJavaScript();
+  for (const name of ['valid?', '*rate*', 'a.b', '-x', 'x-', 'a--b', '1x']) {
+    const expected = { message: `Cannot translate identifier: ${name}` };
+    assert.throws(() => translate(`(+ ${name} 1)`), expected, name);
+  }
+});
+
+test('Translate conflicting names', () => {
+  const message = 'Identifiers conflict in translation: a-b, aB';
+  const [tokens] = tokenize('(+ a-b aB)');
+  assert.throws(() => parse(tokens).toJavaScript(), { message });
+});
