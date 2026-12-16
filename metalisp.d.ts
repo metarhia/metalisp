@@ -40,6 +40,16 @@ export class NumberExpression implements Expression {
   toJavaScript(): string;
 }
 
+export class BigIntExpression implements Expression {
+  readonly type: 'bigint';
+  readonly identifiers: Set<string>;
+  value: bigint;
+  constructor(value: string);
+  interpret(context?: LispContext): bigint;
+  toExpression(): string;
+  toJavaScript(): string;
+}
+
 export class VariableExpression implements Expression {
   readonly type: 'variable';
   readonly identifiers: Set<string>;
@@ -63,6 +73,7 @@ export class OperationExpression implements Expression {
 
 export const expressions: {
   number: typeof NumberExpression;
+  bigint: typeof BigIntExpression;
   variable: typeof VariableExpression;
   boolean: typeof BooleanExpression;
   operation: typeof OperationExpression;
