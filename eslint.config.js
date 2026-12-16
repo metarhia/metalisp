@@ -2,4 +2,12 @@
 
 const init = require('eslint-config-metarhia');
 
-module.exports = [...init];
+module.exports = [
+  ...init,
+  {
+    files: ['metalisp.mjs'],
+    languageOptions: {
+      sourceType: 'module',
+    },
+  },
+];

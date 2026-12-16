@@ -11,12 +11,13 @@
   ],
   "main": "metalisp.js",
   "browser": {
-    "./metalisp.js": "./dist.js"
+    "./metalisp.js": "./metalisp.mjs"
   },
   "types": "metalisp.d.ts",
   "files": [
     "lib/",
-    "dist.js",
+    "metalisp.js",
+    "metalisp.mjs",
     "metalisp.d.ts"
   ],
   "engines": {
@@ -36,6 +37,7 @@
     "url": "https://www.patreon.com/tshemsedinov"
   },
   "scripts": {
+    "build": "node scripts/build.js",
     "test": "npm run lint && npm run types && node --test",
     "types": "tsc -p tsconfig.json",
     "lint": "eslint . && prettier --check \"**/*.js\" \"**/*.json\" \"**/*.md\" \"**/*.ts\"",
@@ -45,6 +47,7 @@
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
     "eslint-config-metarhia": "^10.0.1",
+    "metarhia-build": "^0.0.3",
     "metavm": "^1.4.5",
     "prettier": "^3.10.3",
     "typescript": "^7.0.2"

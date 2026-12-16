@@ -1,0 +1,12 @@
+{
+  "order": [
+    "utils.js",
+    "identifier.js",
+    "operators/validate.js",
+    "operators/arithmetic.js",
+    "operators/comparison.js",
+    "operators.js",
+    "expressions.js",
+    "parser.js"
+  ]
+}
