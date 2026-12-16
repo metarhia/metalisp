@@ -140,3 +140,15 @@ test('Evaluate inherited names as variables', () => {
   const result = evaluate(program, context);
   assert.strictEqual(result, true, 'Inherited name is not a boolean');
 });
+
+test('Evaluate empty program', () => {
+  assert.deepStrictEqual(tokenize(''), []);
+  assert.deepStrictEqual(tokenize(' \n '), []);
+  assert.strictEqual(evaluate(''), undefined);
+});
+
+test('Parse form without operator name', () => {
+  const expected = { name: 'SyntaxError', message: 'Expected operator name' };
+  assert.throws(() => evaluate('()'), expected);
+  assert.throws(() => evaluate('((+) 1 2)'), expected);
+});
